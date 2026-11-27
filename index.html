@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* 충현교회 미디어센터 신청 시스템 — 스타일 (v2.1.0) */
+/* 충현교회 미디어센터 신청 시스템 — 스타일 (v2.1.1) */
 :root{
   --bg:#f5f2ec;--sur:#fff;--sur2:#f0ebe1;--sur3:#e7e0d2;--bdr:#ddd6c8;--bdr2:#cfc6b4;
   --tx:#241f18;--tx2:#544b3d;--tx3:#7d7263;
@@ -70,7 +70,7 @@ h1,h2,h3{font-family:'Noto Serif KR',serif;letter-spacing:-.01em;}
 .home-status-title{font-size:18px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
 .home-status-sub{font-size:13px;font-weight:400;color:var(--tx3);font-family:'Noto Sans KR',sans-serif;}
 .home-tbl-wrap{background:#fff;border-radius:var(--rad);box-shadow:var(--sh);overflow:hidden;margin-top:14px;border:1px solid var(--bdr);}
-.home-tbl-head,.home-tbl-row{display:grid;grid-template-columns:1.4fr 1.3fr .9fr 1.1fr .9fr 1fr;gap:8px;align-items:center;}
+.home-tbl-head,.home-tbl-row{display:grid;grid-template-columns:1.4fr 1.3fr .9fr .9fr 1fr;gap:8px;align-items:center;}
 .home-tbl-head{background:var(--sur3);padding:13px 18px;font-size:13px;font-weight:700;color:var(--tx2);}
 .home-tbl-row{padding:13px 18px;border-top:1px solid var(--bdr);font-size:13px;}
 .home-tbl-row:hover{background:var(--acp);}
@@ -276,7 +276,7 @@ td{padding:13px 15px;font-size:13.5px;vertical-align:middle;}
       <div class="hdr-logo">🎬</div>
       <div>
         <div class="hdr-title">충현교회 미디어센터</div>
-        <div class="hdr-sub">MEDIA CENTER REQUEST SYSTEM <span class="ver">v2.1.0</span></div>
+        <div class="hdr-sub">MEDIA CENTER REQUEST SYSTEM <span class="ver">v2.1.1</span></div>
       </div>
     </div>
     <nav class="hdr-nav">
@@ -314,7 +314,7 @@ td{padding:13px 15px;font-size:13.5px;vertical-align:middle;}
     <div class="home-status-title">📋 신청 현황 <span class="home-status-sub">접수번호로 내 신청 진행상황을 확인하세요.</span></div>
     <div class="home-tbl-wrap">
       <div class="home-tbl-head">
-        <span>접수번호</span><span>접수일시</span><span>유형</span><span>부서</span><span>행사일</span><span>상태</span>
+        <span>접수번호</span><span>접수일시</span><span>유형</span><span>행사일</span><span>상태</span>
       </div>
       <div id="home-tbody"></div>
     </div>
@@ -393,7 +393,7 @@ td{padding:13px 15px;font-size:13.5px;vertical-align:middle;}
 </main>
 
 <footer class="ftr">
-  충현교회 미디어센터 신청 시스템 <span class="ver">v2.1.0</span><br>
+  충현교회 미디어센터 신청 시스템 <span class="ver">v2.1.1</span><br>
   ⓒ 충현교회 미디어센터
 </footer>
 
@@ -415,8 +415,8 @@ td{padding:13px 15px;font-size:13.5px;vertical-align:middle;}
 <div class="toast" id="toast"></div>
 
 <script>
-/* 충현교회 미디어센터 신청 시스템 — 클라이언트 로직 (v2.1.0) */
-var APP_VERSION = '2.1.0';
+/* 충현교회 미디어센터 신청 시스템 — 클라이언트 로직 (v2.1.1) */
+var APP_VERSION = '2.1.1';
 var GAS = 'https://script.google.com/macros/s/AKfycbwwHRbZAJOFhekQ-ytRW03iHYcpSruauDznAJnik2UQB4ABBXJkB3tSMUjjkCP-7PZwTg/exec';
 var MAX_FILES = 3, MAX_SIZE = 10 * 1024 * 1024; // 파일당 10MB
 var ALLOWED = ['pdf','hwp','hwpx','doc','docx'];
@@ -915,7 +915,6 @@ function renderHomeTbl() {
       '<span class="mono" style="font-size:12px;color:var(--tx)">' + esc(d['접수번호']||'-') + '</span>' +
       '<span style="font-size:12px;color:var(--tx2)">' + esc(fmtDT(d['접수일시'])) + '</span>' +
       '<span><span class="bdg ' + tc + '">' + esc(d['유형']||'-') + '</span></span>' +
-      '<span style="font-size:12.5px;color:var(--tx2)">' + esc(d.dept||'-') + '</span>' +
       '<span style="font-size:12.5px;color:var(--tx2)">' + esc(fmtDate(d['eventDate'])) + '</span>' +
       '<span><span class="st-pill ' + sc + '">' + si + ' ' + esc(st) + '</span></span>' +
       '</div>';
