@@ -80,6 +80,10 @@ h1,h2,h3{font-family:'Noto Serif KR',serif;letter-spacing:-.01em;}
 .st-pill.new{background:#fde9d6;color:#b45309;}
 .st-pill.reviewing{background:#e0edfb;color:#1d4e7c;}
 .st-pill.done{background:#e2f2e7;color:#25693f;}
+.st-pill.working{background:#fdebd9;color:#c2410c;}
+.st-pill.approved{background:#ede6f8;color:#5b3a99;}
+.st-pill.rejected{background:#fbe3e3;color:#a12a2a;}
+.st-pill.etc{background:#eeeeee;color:#555555;}
 
 /* 폼 헤더 */
 .fhdr{display:flex;align-items:center;gap:14px;margin-bottom:24px;flex-wrap:wrap;}
@@ -197,6 +201,10 @@ td{padding:13px 15px;font-size:13.5px;vertical-align:middle;}
 .stb.new{background:#fde9d6;color:#b45309;}.stb.new:hover{background:#b45309;color:#fff;}
 .stb.reviewing{background:#e0edfb;color:#1d4e7c;}.stb.reviewing:hover{background:#1d4e7c;color:#fff;}
 .stb.done{background:#e2f2e7;color:#25693f;}.stb.done:hover{background:#25693f;color:#fff;}
+.stb.working{background:#fdebd9;color:#c2410c;}.stb.working:hover{background:#c2410c;color:#fff;}
+.stb.approved{background:#ede6f8;color:#5b3a99;}.stb.approved:hover{background:#5b3a99;color:#fff;}
+.stb.rejected{background:#fbe3e3;color:#a12a2a;}.stb.rejected:hover{background:#a12a2a;color:#fff;}
+.stb.etc{background:#eeeeee;color:#555555;}.stb.etc:hover{background:#555555;color:#fff;}
 .stm{display:none;position:fixed;background:#fff;border:1.5px solid var(--bdr);border-radius:11px;box-shadow:var(--sh2);z-index:500;min-width:130px;overflow:hidden;}
 .stm.on{display:block;}
 .stmi{padding:11px 16px;font-size:13.5px;font-family:inherit;cursor:pointer;transition:.15s;}
@@ -356,7 +364,10 @@ td{padding:13px 15px;font-size:13.5px;vertical-align:middle;}
         <option value="">전체 상태</option>
         <option value="신규접수">🟡 신규접수</option>
         <option value="검토중">🔵 검토중</option>
+        <option value="작업중">🟠 작업중</option>
+        <option value="승인">🟣 승인</option>
         <option value="완료">🟢 완료</option>
+        <option value="반려">🔴 반려</option>
       </select>
       <button class="rbtn" id="ref-btn">🔄 새로고침</button>
       <button class="logout-btn" id="logout-btn">로그아웃</button>
@@ -416,6 +427,20 @@ var LGD = false;    // 관리자 로그인 여부
 var ADMIN_KEY = ''; // 로그인 시 입력한 비밀번호(서버 검증용). 소스에 하드코딩하지 않음
 var ATTACH = [];    // 현재 폼에 첨부된 파일 목록
 var CUR_DET_ID = ''; // 현재 상세 모달에 열린 접수번호
+
+// 처리 상태 — 순서대로 메뉴에 나온다. c: CSS 클래스, i: 표시 아이콘
+var STATUSES = [
+  { v: '신규접수', c: 'new',       i: '🟡' },
+  { v: '검토중',   c: 'reviewing', i: '🔵' },
+  { v: '작업중',   c: 'working',   i: '🟠' },
+  { v: '승인',     c: 'approved',  i: '🟣' },
+  { v: '완료',     c: 'done',      i: '🟢' },
+  { v: '반려',     c: 'rejected',  i: '🔴' }
+];
+function stInfo(st) {
+  for (var k = 0; k < STATUSES.length; k++) if (STATUSES[k].v === st) return STATUSES[k];
+  return { v: st, c: 'etc', i: '⚪' }; // 목록에 없는 값(시트에서 손으로 고친 것 등)
+}
 
 // HTML 이스케이프 (XSS 방어)
 function esc(v) {
@@ -884,8 +909,8 @@ function renderHomeTbl() {
   pageData.forEach(function(d) {
     var tc = TC[d['유형']] || 'v';
     var st = d['상태'] || '신규접수';
-    var sc = st === '신규접수' ? 'new' : st === '검토중' ? 'reviewing' : 'done';
-    var si = st === '신규접수' ? '🟡' : st === '검토중' ? '🔵' : '🟢';
+    var sc = stInfo(st).c;
+    var si = stInfo(st).i;
     html += '<div class="home-tbl-row">' +
       '<span class="mono" style="font-size:12px;color:var(--tx)">' + esc(d['접수번호']||'-') + '</span>' +
       '<span style="font-size:12px;color:var(--tx2)">' + esc(fmtDT(d['접수일시'])) + '</span>' +
@@ -968,8 +993,8 @@ function renderAdminPage() {
     var tc = TC[d['유형']] || 'v';
     var id = String(d['접수번호'] || '').replace(/'/g, '');
     var st = d['상태'] || '신규접수';
-    var sc = st === '신규접수' ? 'new' : st === '검토중' ? 'reviewing' : 'done';
-    var si = st === '신규접수' ? '🟡' : st === '검토중' ? '🔵' : '🟢';
+    var sc = stInfo(st).c;
+    var si = stInfo(st).i;
     var hasAtt = d['_detail'] && d['_detail'].attachments;
     html += '<tr data-id="' + esc(id) + '" class="trow">' +
       '<td><span class="mono" style="font-size:13px;color:var(--tx)">' + esc(id) + '</span>' + (hasAtt ? '<span class="att-ic" title="첨부파일 있음">📎</span>' : '') + '</td>' +
@@ -981,9 +1006,9 @@ function renderAdminPage() {
       '<td><div class="std">' +
         '<button class="stb ' + sc + '" data-id="' + esc(id) + '">' + si + ' ' + esc(st) + ' ▾</button>' +
         '<div class="stm">' +
-          '<div class="stmi" data-id="' + esc(id) + '" data-st="신규접수">🟡 신규접수</div>' +
-          '<div class="stmi" data-id="' + esc(id) + '" data-st="검토중">🔵 검토중</div>' +
-          '<div class="stmi" data-id="' + esc(id) + '" data-st="완료">🟢 완료</div>' +
+          STATUSES.map(function(s) {
+            return '<div class="stmi" data-id="' + esc(id) + '" data-st="' + s.v + '">' + s.i + ' ' + s.v + '</div>';
+          }).join('') +
         '</div>' +
       '</div></td>' +
     '</tr>';
@@ -1023,7 +1048,8 @@ function renderAdminPage() {
         menu.classList.add('on');
         var menuH = menu.offsetHeight || 130;
         var spaceBelow = window.innerHeight - r.bottom;
-        menu.style.top = (spaceBelow < menuH + 10 ? r.top - menuH - 4 : r.bottom + 4) + 'px';
+        var top = spaceBelow < menuH + 10 ? r.top - menuH - 4 : r.bottom + 4;
+        menu.style.top = Math.max(4, Math.min(top, window.innerHeight - menuH - 4)) + 'px'; // 화면 밖으로 나가지 않게
         menu.style.left = (r.right - 130) + 'px';
       }
     });
